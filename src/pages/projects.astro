@@ -1,0 +1,462 @@
+---
+import { getCollection } from "astro:content";
+import PageHeading from "../components/PageHeading.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const allProjects = (await getCollection("projects")).sort(
+	(first, second) => first.data.sortOrder - second.data.sortOrder,
+);
+const projects = allProjects.filter((project) => project.data.caseStudy);
+const supportingProjects = allProjects.filter(
+	(project) => !project.data.caseStudy && project.data.disclosure !== "internal-only",
+);
+const hasWithheldWork = allProjects.some((project) => project.data.disclosure === "internal-only");
+const projectCategoriesInUse = [...new Set(projects.map((project) => project.data.category))];
+const filters = [
+	{ label: "All projects", value: "all" },
+	...projectCategoriesInUse.map((category) => ({ label: category, value: category })),
+];
+---
+
+<SiteLayout
+	title="Projects"
+	description="Evidence-bounded project profiles across HR operations, data preparation, workflow design, and business operations."
+	noIndex={projects.some((project) => project.data.status !== "published")}
+>
+	<PageHeading
+		eyebrow="Project portfolio · 02"
+		title="The work, the evidence, and the boundary."
+		intro="Selected project profiles separate documented artifacts, self-reported status, and what still needs confirmation."
+	/>
+	<section class="portfolio-note" aria-label="Evidence and publication status">
+		<div>
+			<p class="eyebrow">Evidence review · Not approved case studies</p>
+			<p>
+				These summaries use sanitized, evidence-bounded descriptions. Draft profiles are not
+				owner-approved case studies; no company screenshots, employee data, or verified impact claims
+				are presented.
+			</p>
+		</div>
+		<div class="status-legend" aria-label="Evidence status legend">
+			<span><i class="legend-artifact"></i>Artifact-backed</span>
+			<span><i class="legend-reported"></i>Self-reported</span>
+			<span><i class="legend-pending"></i>Unverified</span>
+		</div>
+	</section>
+	<section class="case-studies" aria-label="Project portfolio">
+		{projects.length > 0 ? (
+			<>
+				<div class="filter-bar">
+					<p class="filter-label">Filter by focus</p>
+					<div class="filter-controls" role="group" aria-label="Filter projects by category">
+						{
+							filters.map(({ label, value }, index) => (
+								<button
+									type="button"
+									class="filter-button"
+									data-project-filter={value}
+									aria-pressed={index === 0 ? "true" : "false"}
+								>
+									{label}
+								</button>
+							))
+						}
+					</div>
+				</div>
+				<p id="project-filter-status" class="visually-hidden" aria-live="polite">
+					Showing all {projects.length} projects.
+				</p>
+				<div class="project-grid" aria-label="Project candidates and published case studies">
+					{projects.map((project, index) => <ProjectCard project={project} featured={index === 0} />)}
+				</div>
+				<noscript>
+					<p class="no-script-note">
+						Category filters require JavaScript. All project entries are still listed below.
+					</p>
+				</noscript>
+			</>
+		) : (
+			<p class="empty-state">
+				Project candidates will appear here when their titles and review status are added to the
+				catalogue.
+			</p>
+		)}
+	</section>
+	{
+		supportingProjects.length > 0 && (
+			<section class="supporting-work" aria-labelledby="supporting-title">
+				<div>
+					<p class="eyebrow">Additional evidence under review</p>
+					<h2 id="supporting-title">Supporting work, not standalone case studies.</h2>
+					<p>
+						These areas have relevant artifacts, but the available evidence does not establish
+						individual ownership, deployment, approval, or measurable outcomes. Sensitive source
+						materials are intentionally excluded.
+					</p>
+				</div>
+				<ul>
+					{supportingProjects.map((project) => (
+						<li>
+							<div>
+								<span>{project.data.category}</span>
+								<h3>{project.data.title}</h3>
+							</div>
+							<p>{project.data.summary}</p>
+							<strong>{project.data.portfolioStatus}</strong>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+	{
+		hasWithheldWork && (
+			<p class="withheld-note">
+				Some supporting material is withheld from this portfolio because it contains sensitive
+				employee or commercial context.
+			</p>
+		)
+	}
+</SiteLayout>
+
+<script>
+	const filters = document.querySelectorAll<HTMLButtonElement>("[data-project-filter]");
+	const cards = document.querySelectorAll<HTMLElement>("[data-project-card]");
+	const status = document.querySelector<HTMLElement>("#project-filter-status");
+
+	filters.forEach((button) => {
+		button.addEventListener("click", () => {
+			const selectedCategory = button.dataset.projectFilter ?? "all";
+			let visibleCount = 0;
+
+			filters.forEach((filter) => {
+				filter.setAttribute(
+					"aria-pressed",
+					String(filter === button),
+				);
+			});
+
+			cards.forEach((card) => {
+				const isVisible =
+					selectedCategory === "all" || card.dataset.category === selectedCategory;
+				card.hidden = !isVisible;
+				if (isVisible) visibleCount += 1;
+			});
+
+			if (status) {
+				status.textContent = `Showing ${visibleCount} project${visibleCount === 1 ? "" : "s"}.`;
+			}
+		});
+	});
+</script>
+
+<style>
+	.portfolio-note {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem;
+		align-items: end;
+		margin: 0 0 3rem;
+		padding: 1.25rem 0 1.5rem;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.portfolio-note > div:first-child {
+		max-width: 600px;
+	}
+
+	.portfolio-note > div:first-child > p:last-child {
+		margin: 0.6rem 0 0;
+		color: var(--color-muted);
+		font-size: 0.82rem;
+		line-height: 1.7;
+	}
+
+	.status-legend {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		color: var(--color-muted);
+		font-size: 0.64rem;
+	}
+
+	.status-legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.status-legend i {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: #697b73;
+	}
+
+	.status-legend .legend-reported {
+		background: var(--color-bronze);
+	}
+
+	.status-legend .legend-pending {
+		background: #87969a;
+	}
+
+	.case-studies {
+		padding-bottom: 5rem;
+	}
+
+	.filter-bar {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 1.5rem;
+		align-items: center;
+		margin-bottom: 2rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.filter-label {
+		margin: 0;
+		color: var(--color-muted);
+		font-size: 0.72rem;
+	}
+
+	.filter-controls {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.filter-button {
+		min-height: 40px;
+		padding: 0.55rem 0.8rem;
+		border: 1px solid var(--color-line);
+		border-radius: 0;
+		background: transparent;
+		color: var(--color-muted);
+		font: inherit;
+		font-size: 0.7rem;
+		cursor: pointer;
+		transition:
+			color 180ms ease,
+			background-color 180ms ease,
+			border-color 180ms ease;
+	}
+
+	.filter-button[aria-pressed="true"],
+	.filter-button:hover {
+		border-color: var(--color-ink);
+		background: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.filter-button:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 3px;
+	}
+
+	.project-grid {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		align-items: start;
+		gap: 3.5rem 1.5rem;
+	}
+
+	:global(.project-card.is-featured) {
+		grid-column: 1 / -1;
+		margin-bottom: 1.5rem;
+		padding-bottom: 2rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	:global(.project-card:nth-child(5n + 1)) {
+		grid-column: span 7;
+	}
+
+	:global(.project-card:nth-child(5n + 2)) {
+		grid-column: span 5;
+		margin-top: 5rem;
+	}
+
+	:global(.project-card:nth-child(5n + 3)) {
+		grid-column: span 5;
+	}
+
+	:global(.project-card:nth-child(5n + 4)) {
+		grid-column: span 7;
+		margin-top: 3rem;
+	}
+
+	:global(.project-card:nth-child(5n)) {
+		grid-column: span 7;
+		margin-left: auto;
+	}
+
+	.empty-state {
+		max-width: 720px;
+		margin: 0;
+		padding: 1.5rem;
+		border-left: 2px solid var(--color-bronze);
+		background: rgba(230, 226, 217, 0.5);
+		color: var(--color-muted);
+		font-size: 0.9rem;
+		line-height: 1.7;
+	}
+
+	.supporting-work {
+		display: grid;
+		grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+		gap: clamp(2rem, 7vw, 6rem);
+		padding: 3rem 0 5rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.supporting-work h2 {
+		margin: 0.8rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+		font-weight: 400;
+		letter-spacing: -0.045em;
+		line-height: 1.08;
+	}
+
+	.supporting-work > div > p:last-child,
+	.supporting-work li > p {
+		color: var(--color-muted);
+		font-size: 0.78rem;
+		line-height: 1.7;
+	}
+
+	.supporting-work ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.supporting-work li {
+		display: grid;
+		grid-template-columns: minmax(160px, 0.8fr) minmax(0, 1fr);
+		gap: 0.35rem 1.25rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.supporting-work li > div > span,
+	.supporting-work li > strong {
+		color: var(--color-muted);
+		font-size: 0.6rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.withheld-note {
+		margin: 0 0 4rem;
+		padding: 0.9rem 1rem;
+		border-left: 2px solid var(--color-bronze);
+		background: rgba(230, 226, 217, 0.42);
+		color: var(--color-muted);
+		font-size: 0.72rem;
+		line-height: 1.65;
+	}
+
+	.supporting-work li h3 {
+		margin: 0.3rem 0 0;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 400;
+	}
+
+	.supporting-work li > p {
+		grid-column: 2;
+		margin: 0;
+	}
+
+	.supporting-work li > strong {
+		grid-column: 1;
+		grid-row: 2;
+		align-self: end;
+		font-weight: 500;
+	}
+
+	.no-script-note {
+		color: var(--color-muted);
+		font-size: 0.75rem;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (max-width: 760px) {
+		.portfolio-note {
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+
+		.status-legend {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 0.7rem 1rem;
+		}
+
+		.project-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		:global(.project-card:nth-child(n)) {
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+
+		:global(.project-card.is-featured) {
+			padding-bottom: 1.5rem;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.filter-bar {
+			grid-template-columns: 1fr;
+			gap: 0.7rem;
+		}
+
+		.filter-controls {
+			justify-content: flex-start;
+		}
+
+		.filter-button {
+			min-height: 44px;
+		}
+
+		.project-grid {
+			gap: 2.25rem;
+		}
+
+		.supporting-work {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.supporting-work li {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+
+		.supporting-work li > p,
+		.supporting-work li > strong {
+			grid-column: 1;
+			grid-row: auto;
+		}
+	}
+</style>

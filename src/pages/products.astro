@@ -1,0 +1,176 @@
+---
+import { getCollection } from "astro:content";
+import PageHeading from "../components/PageHeading.astro";
+import ProductCard from "../components/ProductCard.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { productCategories } from "../data/site";
+
+const products = await getCollection("products", ({ data }) => data.status === "published");
+---
+
+<SiteLayout
+	title="Products & Solutions"
+	description="A catalogue of HR, workflow, analytics, business operations, and digital solutions."
+>
+	<PageHeading
+		eyebrow="Products & solutions · Catalogue"
+		title="Tools and ideas for better operations."
+		intro="Browse approved products and solutions. This is a catalogue for discovery and inquiries—not a marketplace."
+	/>
+	<section class="catalogue-guide" aria-label="Catalogue guide">
+		<div>
+			<p class="eyebrow">Areas of interest</p>
+			<ul class="category-tags">
+				{productCategories.map((category) => <li>{category}</li>)}
+			</ul>
+		</div>
+		<div class="status-guide">
+			<p class="eyebrow">Status key</p>
+			<p>Concept <span>·</span> In Development <span>·</span> Beta <span>·</span> Available</p>
+		</div>
+	</section>
+	<section class="catalogue" aria-label="Product catalogue">
+		{products.length === 0 ? (
+			<div class="empty-state">
+				<p class="eyebrow">Catalogue in progress</p>
+				<h2>Useful ideas, shared when they’re ready.</h2>
+				<p>
+					No products are currently published. Listings will appear here when their descriptions,
+					status, and any demonstration materials are approved.
+				</p>
+				<a href="/collaborate/">Discuss a product idea <span aria-hidden="true">↗</span></a>
+			</div>
+		) : (
+			productCategories.map((category, index) => {
+				const categoryProducts = products.filter((product) => product.data.category === category);
+				if (categoryProducts.length === 0) return null;
+
+				return (
+					<section class="category-section" id={`category-${index}`}>
+						<h2>{category}</h2>
+						<div class="product-grid">
+							{categoryProducts.map((product) => <ProductCard product={product} />)}
+						</div>
+					</section>
+				);
+			})
+		)}
+	</section>
+</SiteLayout>
+
+<style>
+	.catalogue-guide {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem;
+		align-items: start;
+		padding: 1.5rem 0;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.category-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin: 0.7rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.category-tags li {
+		padding: 0.45rem 0.6rem;
+		border: 1px solid var(--color-line);
+		color: var(--color-muted);
+		font-size: 0.66rem;
+	}
+
+	.status-guide {
+		max-width: 340px;
+	}
+
+	.status-guide > p:last-child {
+		margin: 0.7rem 0 0;
+		color: var(--color-muted);
+		font-size: 0.7rem;
+		line-height: 1.7;
+	}
+
+	.status-guide span {
+		color: var(--color-bronze-text);
+	}
+
+	.catalogue {
+		padding-bottom: 5rem;
+	}
+
+	.empty-state {
+		max-width: 790px;
+		margin: 2rem 0 4rem;
+		padding: 2rem 0 2.5rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.empty-state h2 {
+		max-width: 620px;
+		margin: 0.8rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 4.5vw, 3.5rem);
+		font-weight: 400;
+		letter-spacing: -0.045em;
+		line-height: 1.05;
+	}
+
+	.empty-state > p:not(.eyebrow) {
+		max-width: 600px;
+		color: var(--color-muted);
+		font-size: 0.88rem;
+		line-height: 1.7;
+	}
+
+	.empty-state a {
+		display: inline-block;
+		margin-top: 0.75rem;
+		font-size: 0.78rem;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	.empty-state a span {
+		margin-left: 0.35rem;
+		color: var(--color-bronze-text);
+	}
+
+	.category-section {
+		margin-top: 3rem;
+		scroll-margin-top: 2rem;
+	}
+
+	.category-section > h2 {
+		margin: 0 0 1rem;
+		font-family: var(--font-display);
+		font-size: 1.8rem;
+		font-weight: 400;
+	}
+
+	.product-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.category-empty {
+		color: var(--color-muted);
+		font-size: 0.8rem;
+	}
+
+	@media (max-width: 680px) {
+		.catalogue-guide {
+			grid-template-columns: 1fr;
+			gap: 1.25rem;
+		}
+
+		.product-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

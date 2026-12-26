@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	insight: CollectionEntry<"insights">;
+}
+
+const { insight } = Astro.props;
+---
+
+<article class="insight-card">
+	<a href={`/insights/${insight.id}/`}>
+		<p class="eyebrow">{insight.data.category}</p>
+		<h2>{insight.data.title}</h2>
+		<p class="summary">{insight.data.summary}</p>
+		<span class="read-link">Read insight <span aria-hidden="true">↗</span></span>
+	</a>
+</article>
+
+<style>
+	.insight-card {
+		border-top: 1px solid var(--color-ink);
+		background: rgba(230, 226, 217, 0.24);
+		transition: background-color 180ms ease;
+	}
+
+	.insight-card:hover {
+		background: rgba(230, 226, 217, 0.58);
+	}
+
+	a {
+		display: block;
+		height: 100%;
+		padding: 1.5rem;
+		text-decoration: none;
+	}
+
+	h2 {
+		margin: 0.7rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.5vw, 2rem);
+		font-weight: 400;
+		letter-spacing: -0.03em;
+	}
+
+	.summary {
+		color: var(--color-muted);
+		font-size: 0.85rem;
+		line-height: 1.7;
+	}
+
+	.read-link {
+		font-size: 0.75rem;
+	}
+
+	.read-link span {
+		margin-left: 0.4rem;
+		color: var(--color-bronze-text);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.insight-card {
+			transition: none;
+		}
+	}
+</style>

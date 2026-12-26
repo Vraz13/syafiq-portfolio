@@ -1,0 +1,116 @@
+---
+import { contact } from "../data/contact";
+import { site } from "../data/site";
+---
+
+<footer class="site-footer">
+	<div class="footer-intro">
+		<p class="eyebrow">A considered practice</p>
+		<p class="footer-name">{site.name}</p>
+		<p>{site.description}</p>
+	</div>
+	<nav aria-label="Footer navigation">
+		{
+			site.navigation
+				.filter(({ href }) => href !== "/")
+				.map(({ href, label }) => <a href={href}>{label}</a>)
+		}
+		<a href="/education/">Education &amp; Achievements</a>
+	</nav>
+	<div class="footer-contact">
+		<p class="eyebrow">Get in touch</p>
+		<a href={`mailto:${contact.email}`}>{contact.email}</a>
+		<a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+		{
+			contact.socialLinks.map(({ href, label }) => (
+				<a href={href} target="_blank" rel="noreferrer">{label}</a>
+			))
+		}
+	</div>
+	<div class="footer-legal">
+		<p>© {new Date().getFullYear()} {site.name}</p>
+		<p>Project details are shared only when appropriate and approved for public use.</p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(130px, 0.7fr) minmax(170px, 0.8fr);
+		gap: clamp(1.5rem, 4vw, 4rem);
+		padding: 3rem 0 1.5rem;
+		border-top: 1px solid var(--color-line);
+		color: var(--color-muted);
+		font-size: 0.75rem;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.footer-intro p + p {
+		max-width: 300px;
+		margin-top: 0.6rem;
+		line-height: 1.7;
+	}
+
+	.footer-name {
+		margin-top: 0.8rem;
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		letter-spacing: -0.03em;
+	}
+
+	nav,
+	.footer-contact {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.65rem;
+	}
+
+	nav {
+		padding-top: 0.35rem;
+	}
+
+	.footer-contact .eyebrow {
+		margin-bottom: 0.15rem;
+	}
+
+	nav a,
+	.footer-contact a {
+		text-decoration: none;
+	}
+
+	nav a:hover,
+	.footer-contact a:hover {
+		color: var(--color-ink);
+	}
+
+	.footer-legal {
+		grid-column: 1 / -1;
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--color-line);
+		font-size: 0.68rem;
+	}
+
+	@media (max-width: 620px) {
+		.site-footer {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 2rem 1rem;
+		}
+
+		.footer-intro,
+		.footer-legal {
+			grid-column: 1 / -1;
+		}
+
+		.footer-legal {
+			flex-direction: column;
+		}
+	}
+</style>

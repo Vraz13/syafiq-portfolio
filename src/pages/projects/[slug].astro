@@ -1,0 +1,535 @@
+---
+import { getCollection } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import ProjectFlow from "../../components/ProjectFlow.astro";
+import ProjectImageGallery from "../../components/ProjectImageGallery.astro";
+import ProjectContextStrip from "../../components/ProjectContextStrip.astro";
+
+export async function getStaticPaths() {
+	const projects = await getCollection("projects", ({ data }) => data.caseStudy);
+
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+const allProjects = await getCollection("projects", ({ data }) => data.caseStudy);
+const relatedProjects = allProjects.filter((item) => project.data.related.includes(item.id));
+const isPublished = project.data.status === "published";
+const placeholder = "Evidence pending: this detail was not established in the reviewed sources.";
+const evidenceLabels = {
+	"artifact-backed": "Artifact-backed",
+	"self-reported": "Self-reported",
+	mixed: "Mixed evidence",
+	"supporting-only": "Supporting evidence only",
+};
+---
+
+<SiteLayout title={project.data.title} description={project.data.summary} noIndex={!isPublished}>
+	<article class="case-study">
+		<header class="case-heading">
+			<div class="case-meta">
+				<p class="eyebrow">{project.data.category} · Project profile</p>
+				<span class:list={["status-label", { "status-published": isPublished }]}>
+					{isPublished ? "Published case study" : project.data.portfolioStatus}
+				</span>
+			</div>
+			<h1>{project.data.title}</h1>
+			<p class="case-summary">{project.data.summary}</p>
+			<div class="case-facts">
+				<div>
+					<span>Evidence basis</span>
+					<strong>{evidenceLabels[project.data.evidenceStatus]}</strong>
+				</div>
+				<div>
+					<span>Publication</span>
+					<strong>{isPublished ? "Approved" : "Draft · owner review pending"}</strong>
+				</div>
+				<div>
+					<span>Impact measures</span>
+					<strong>Not independently verified</strong>
+				</div>
+			</div>
+		</header>
+
+		<ol class="story-flow" aria-label="Case study structure">
+			<li><span>01</span><strong>Context</strong></li>
+			<li><span>02</span><strong>Challenge</strong></li>
+			<li><span>03</span><strong>Contribution</strong></li>
+			<li><span>04</span><strong>Design</strong></li>
+			<li><span>05</span><strong>Implementation</strong></li>
+			<li><span>06</span><strong>Evidence</strong></li>
+		</ol>
+
+		<ProjectContextStrip
+			category={project.data.category}
+			tools={project.data.tools}
+			evidenceStatus={project.data.evidenceStatus}
+			organization={project.id === "staff-listing-data-preparation" ? "Elish Technology Limited" : undefined}
+		/>
+		<ProjectImageGallery items={project.data.visuals} />
+
+		<nav class="case-toc" aria-label="Project profile sections">
+			<a href="#overview">Overview</a>
+			<a href="#process">Process model</a>
+			<a href="#implementation">Implementation</a>
+			<a href="#outcomes">Evidence &amp; outcomes</a>
+			<a href="#reflection">Next steps</a>
+		</nav>
+
+		<div class="case-content">
+			<section class="overview-section" id="overview">
+				<p class="eyebrow">01 / Context</p>
+				<h2>The operational context</h2>
+				<div class="overview-grid">
+					<div>
+						<h3>Business context</h3>
+						<p>{project.data.context ?? placeholder}</p>
+					</div>
+					<div>
+						<h3>Challenge</h3>
+						<p>{project.data.problem ?? placeholder}</p>
+					</div>
+				</div>
+				<h3>What this profile covers</h3>
+				{project.data.objectives.length > 0 ? (
+					<ul>{project.data.objectives.map((objective) => <li>{objective}</li>)}</ul>
+				) : <p>{placeholder}</p>}
+			</section>
+
+			<section id="process">
+				<p class="eyebrow">02 / Process model</p>
+				<h2>Artifacts, handoffs, and unknowns.</h2>
+				<p>{project.data.solution ?? placeholder}</p>
+				<div class="architecture-note">
+					<h3>System &amp; workflow boundary</h3>
+					<p>{project.data.systemArchitecture ?? placeholder}</p>
+					<p>{project.data.workflow ?? placeholder}</p>
+				</div>
+				{project.data.flowSteps.length > 0 && <ProjectFlow steps={project.data.flowSteps} />}
+				<h3>Tools and platforms</h3>
+				{project.data.tools.length > 0 ? (
+					<ul class="tool-list">{project.data.tools.map((tool) => <li>{tool}</li>)}</ul>
+				) : <p>{placeholder}</p>}
+			</section>
+
+			<section id="implementation">
+				<p class="eyebrow">03 / Contribution &amp; implementation</p>
+				<h2>What the evidence supports.</h2>
+				<h3>Implementation status</h3>
+				<p>{project.data.implementation ?? placeholder}</p>
+				<h3>Personal contribution</h3>
+				<p>{project.data.contribution ?? placeholder}</p>
+				<h3>Design principles in this presentation</h3>
+				{project.data.designDecisions.length > 0 ? (
+					<ul>{project.data.designDecisions.map((decision) => <li>{decision}</li>)}</ul>
+				) : <p>{placeholder}</p>}
+				<h3>Challenges and evidence limits</h3>
+				<p>{project.data.challenges ?? placeholder}</p>
+			</section>
+
+			<section id="outcomes">
+				<p class="eyebrow">04 / Evidence &amp; outcomes</p>
+				<h2>No impact claim without a measure.</h2>
+				{project.data.outcomes.length > 0 ? (
+					<ul>{project.data.outcomes.map((outcome) => <li>{outcome}</li>)}</ul>
+				) : <p>No independently verified outcome is established in the reviewed sources.</p>}
+				<div class="outcome-status">
+					<strong>Measured time or quality change</strong>
+					<span>Not verified in the available evidence</span>
+				</div>
+			</section>
+
+			<section id="reflection">
+				<p class="eyebrow">05 / Next steps</p>
+				<h2>What would strengthen the story.</h2>
+				<div class="overview-grid">
+					<div>
+						<h3>Lesson</h3>
+						<p>{project.data.lessons ?? placeholder}</p>
+					</div>
+					<div>
+						<h3>Evidence needed</h3>
+						<p>{project.data.futureOpportunities ?? placeholder}</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="source-section" aria-labelledby="source-title">
+				<p class="eyebrow">Evidence notes</p>
+				<h2 id="source-title">Source basis &amp; caveats</h2>
+				<ul>{project.data.evidenceNotes.map((note) => <li>{note}</li>)}</ul>
+				<p class="source-disclaimer">
+					This draft profile is not an owner-approved case study. No confidential source document,
+					or unapproved evidence is reproduced. Approved dashboard captures are shown only within
+					their relevant project profiles.
+				</p>
+			</section>
+		</div>
+
+		{
+			relatedProjects.length > 0 && (
+				<aside class="related">
+					<h2>Related projects</h2>
+					<ul>
+						{relatedProjects.map((related) => (
+							<li><a href={`/projects/${related.id}/`}>{related.data.title}<span> ↗</span></a></li>
+						))}
+					</ul>
+				</aside>
+			)
+		}
+	</article>
+</SiteLayout>
+
+<style>
+	.case-heading {
+		max-width: 1000px;
+		padding: clamp(4rem, 8vw, 7rem) 0 3rem;
+	}
+
+	.case-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem;
+		align-items: center;
+	}
+
+	.case-meta > span {
+		color: var(--color-muted);
+		font-size: 0.68rem;
+		line-height: 1.5;
+		text-align: right;
+	}
+
+	.status-label {
+		max-width: 20rem;
+		padding: 0.45rem 0.7rem;
+		border: 1px solid var(--color-line);
+		background: rgba(230, 226, 217, 0.5);
+	}
+
+	.status-published {
+		border-color: rgba(83, 103, 93, 0.35);
+		background: rgba(83, 103, 93, 0.08);
+	}
+
+	h1 {
+		margin: 1rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(3rem, 7vw, 6.3rem);
+		font-weight: 400;
+		letter-spacing: -0.055em;
+		line-height: 0.98;
+	}
+
+	.case-summary {
+		max-width: 700px;
+		color: var(--color-muted);
+		font-size: clamp(1rem, 1.8vw, 1.2rem);
+		line-height: 1.8;
+	}
+
+	.case-facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.case-facts div {
+		display: grid;
+		gap: 0.35rem;
+	}
+
+	.case-facts span {
+		color: var(--color-muted);
+		font-size: 0.58rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.case-facts strong {
+		font-size: 0.72rem;
+		font-weight: 500;
+	}
+
+	.story-flow {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		margin: 0 0 2.5rem;
+		padding: 0;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+		list-style: none;
+	}
+
+	.story-flow li {
+		display: grid;
+		gap: 0.35rem;
+		padding: 0.8rem 0.65rem;
+		border-right: 1px solid var(--color-line);
+	}
+
+	.story-flow li:last-child {
+		border-right: 0;
+	}
+
+	.story-flow span {
+		color: var(--color-bronze-text);
+		font-size: 0.58rem;
+	}
+
+	.story-flow strong {
+		font-family: var(--font-display);
+		font-size: 0.86rem;
+		font-weight: 400;
+	}
+
+	.visual-link {
+		display: block;
+		overflow: hidden;
+	}
+
+	.visual-link img {
+		transition: transform 360ms ease;
+	}
+
+	.visual-link:hover img,
+	.visual-link:focus-visible img {
+		transform: scale(1.015);
+	}
+
+	.case-toc {
+		position: sticky;
+		z-index: 4;
+		top: 4.6rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.2rem;
+		margin: 0 0 3.5rem;
+		padding: 0.85rem 1rem;
+		border: 1px solid var(--color-line);
+		background: rgba(246, 244, 239, 0.96);
+	}
+
+	.case-toc a {
+		color: var(--color-muted);
+		font-size: 0.68rem;
+		text-decoration: none;
+	}
+
+	.case-toc a:hover {
+		color: var(--color-ink);
+	}
+
+	.case-content {
+		max-width: 760px;
+		margin: 0 auto;
+	}
+
+	.case-content section {
+		margin: 0 0 3rem;
+		padding-bottom: 2rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.case-content section > .eyebrow {
+		margin-bottom: 0.8rem;
+	}
+
+	.case-content h2 {
+		margin: 0 0 1.25rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 3.3vw, 2.5rem);
+		font-weight: 400;
+		letter-spacing: -0.04em;
+	}
+
+	.case-content h3 {
+		margin: 1.5rem 0 0.5rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.11em;
+		text-transform: uppercase;
+	}
+
+	.overview-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
+
+	.overview-grid h3 {
+		margin-top: 0.8rem;
+	}
+
+	.architecture-note {
+		margin: 1.4rem 0;
+		padding: 1rem 1.25rem;
+		border-left: 2px solid var(--color-bronze);
+		background: rgba(230, 226, 217, 0.48);
+	}
+
+	.architecture-note h3 {
+		margin-top: 0;
+	}
+
+	.architecture-note p:last-child {
+		margin-bottom: 0;
+	}
+
+	.tool-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tool-list li {
+		padding: 0.4rem 0.6rem;
+		border: 1px solid var(--color-line);
+		font-size: 0.72rem;
+	}
+
+	.outcome-status {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-top: 1.25rem;
+		padding: 0.8rem 0;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+		font-size: 0.7rem;
+	}
+
+	.outcome-status span {
+		color: var(--color-muted);
+	}
+
+	.source-section h2 {
+		margin: 0.4rem 0 1rem;
+		font-family: var(--font-display);
+		font-size: 1.8rem;
+		font-weight: 400;
+	}
+
+	.source-section ul {
+		padding-left: 1.2rem;
+	}
+
+	.source-section li {
+		margin: 0.6rem 0;
+	}
+
+	.source-disclaimer {
+		margin-top: 1.25rem;
+		padding: 0.9rem 1rem;
+		border-left: 2px solid var(--color-bronze);
+		background: rgba(230, 226, 217, 0.4);
+		font-size: 0.76rem !important;
+	}
+
+	.related h2 {
+		margin: 0 0 0.8rem;
+		font-family: var(--font-display);
+		font-size: 1.8rem;
+		font-weight: 400;
+	}
+
+	.case-content p,
+	.case-content li,
+	.prose {
+		color: var(--color-muted);
+		font-size: 0.9rem;
+		line-height: 1.8;
+	}
+
+	.case-content ul {
+		padding-left: 1.2rem;
+	}
+
+	.concept-note {
+		max-width: 760px;
+		margin: 2rem auto;
+		color: var(--color-muted);
+		font-size: 0.75rem;
+		line-height: 1.7;
+	}
+
+	.confidentiality {
+		max-width: 760px;
+		margin: 3rem auto;
+		padding: 1rem 1.25rem;
+		border-left: 2px solid var(--color-bronze);
+		background: rgba(230, 226, 217, 0.5);
+		color: var(--color-muted);
+		font-size: 0.75rem;
+		line-height: 1.7;
+	}
+
+	.project-links,
+	.related {
+		max-width: 760px;
+		margin: 3rem auto;
+	}
+
+	.project-links {
+		display: flex;
+		gap: 1rem;
+	}
+
+	.project-links a,
+	.related a {
+		color: var(--color-ink);
+		font-size: 0.8rem;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	.related ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (max-width: 640px) {
+		.case-toc {
+			position: static;
+			gap: 0.65rem 1rem;
+		}
+
+		.story-flow {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.story-flow li:nth-child(3) {
+			border-right: 0;
+		}
+
+		.story-flow li:nth-child(n + 4) {
+			border-top: 1px solid var(--color-line);
+		}
+
+		.case-content h2 {
+			font-size: 1.65rem;
+		}
+
+		.case-facts {
+			grid-template-columns: 1fr;
+		}
+
+		.overview-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

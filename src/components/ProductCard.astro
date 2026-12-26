@@ -1,0 +1,122 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	product: CollectionEntry<"products">;
+}
+
+const { product } = Astro.props;
+---
+
+<article class="product-card">
+	<a href={`/products/${product.id}/`} class="product-link">
+		{
+			product.data.previewImage && (
+				<figure class="product-preview">
+					<img
+						src={product.data.previewImage}
+						alt={product.data.previewAlt ?? ""}
+						loading="lazy"
+					/>
+					{product.data.previewIsConcept && (
+						<figcaption>Illustrative Concept — Not a live production interface.</figcaption>
+					)}
+				</figure>
+			)
+		}
+		<p class="eyebrow">{product.data.category}</p>
+		<div class="card-title">
+			<h2>{product.data.name}</h2>
+			<span>{product.data.productStatus}</span>
+		</div>
+		<p>{product.data.summary}</p>
+		<span class="read-link">View solution <span aria-hidden="true">↗</span></span>
+	</a>
+</article>
+
+<style>
+	.product-card {
+		border-top: 1px solid var(--color-ink);
+		background: rgba(230, 226, 217, 0.28);
+		transition: background-color 180ms ease, transform 180ms ease;
+	}
+
+	.product-card:hover {
+		transform: translateY(-2px);
+		background: rgba(230, 226, 217, 0.7);
+	}
+
+	.product-link {
+		display: block;
+		height: 100%;
+		padding: 1.35rem;
+		text-decoration: none;
+	}
+
+	.product-preview {
+		position: relative;
+		margin: 0 0 1.5rem;
+		overflow: hidden;
+		background: var(--color-sand);
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	figcaption {
+		position: absolute;
+		right: 0.6rem;
+		bottom: 0.6rem;
+		padding: 0.4rem 0.5rem;
+		background: var(--color-ink);
+		color: var(--color-paper);
+		font-size: 0.57rem;
+	}
+
+	.card-title {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 0.7rem;
+	}
+
+	h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.6vw, 2rem);
+		font-weight: 400;
+		letter-spacing: -0.03em;
+	}
+
+	.card-title span {
+		color: var(--color-bronze-text);
+		font-size: 0.68rem;
+		white-space: nowrap;
+	}
+
+	.product-link > p:not(.eyebrow) {
+		color: var(--color-muted);
+		font-size: 0.82rem;
+		line-height: 1.7;
+	}
+
+	.read-link {
+		font-size: 0.75rem;
+	}
+
+	.read-link span {
+		margin-left: 0.4rem;
+		color: var(--color-bronze-text);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.product-card {
+			transition: none;
+		}
+	}
+</style>

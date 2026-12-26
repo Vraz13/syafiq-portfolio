@@ -1,0 +1,128 @@
+---
+import PageHeading from "../components/PageHeading.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { contact } from "../data/contact";
+import { collaborationAreas } from "../data/site";
+
+const inquiryHref = `mailto:${contact.email}?subject=${encodeURIComponent("Professional collaboration")}`;
+const inquiryDetails = [
+	"Name",
+	"Organization",
+	"Work email",
+	"Collaboration type",
+	"Project description",
+	"Optional timeline and budget",
+];
+---
+
+<SiteLayout
+	title="Collaborate"
+	description="Explore professional collaboration across HR technology, HR operations, analytics, automation, and business process improvement."
+>
+	<PageHeading
+		eyebrow="Collaborate"
+		title="Good work begins with a clear conversation."
+		intro="Open to thoughtful conversations across people, process, and technology."
+	/>
+	<section class="collaboration">
+		<div class="contribution">
+			<p class="eyebrow">Areas of collaboration</p>
+			<h2>Connect operational needs with practical solutions.</h2>
+			<ul>{collaborationAreas.map((area) => <li>{area}</li>)}</ul>
+		</div>
+		<aside class="inquiry">
+			<p class="eyebrow">Start a discussion</p>
+			<h2>Share the context and what you hope to achieve.</h2>
+			<p>
+				There is no online submission form at this stage. The email link opens your email app; you can
+				review and send your message there.
+			</p>
+			<p class="suggestion">For a useful first note, include:</p>
+			<ul>{inquiryDetails.map((detail) => <li>{detail}</li>)}</ul>
+			<a class="primary-link" href={inquiryHref}>Email about collaboration <span aria-hidden="true">↗</span></a>
+		</aside>
+	</section>
+</SiteLayout>
+
+<style>
+	.collaboration {
+		display: grid;
+		grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+		gap: clamp(2rem, 7vw, 6rem);
+		padding: 2.5rem 0 6rem;
+	}
+
+	.contribution {
+		padding-top: 1rem;
+	}
+
+	h2 {
+		margin: 1rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 3.5vw, 3.1rem);
+		font-weight: 400;
+		letter-spacing: -0.05em;
+		line-height: 1.07;
+	}
+
+	ul {
+		display: grid;
+		gap: 0.65rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.contribution li {
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--color-line);
+		font-size: 0.82rem;
+	}
+
+	.inquiry {
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		background: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.inquiry .eyebrow {
+		color: #d4c1a5;
+	}
+
+	.inquiry > p:not(.eyebrow) {
+		color: rgba(246, 244, 239, 0.75);
+		font-size: 0.82rem;
+		line-height: 1.7;
+	}
+
+	.inquiry .suggestion {
+		margin: 1.5rem 0 0;
+		font-weight: 600;
+	}
+
+	.inquiry li {
+		color: rgba(246, 244, 239, 0.75);
+		font-size: 0.75rem;
+	}
+
+	.primary-link {
+		display: inline-block;
+		margin-top: 1.75rem;
+		padding: 0.9rem 1.1rem;
+		background: var(--color-paper);
+		color: var(--color-ink);
+		font-size: 0.8rem;
+		text-decoration: none;
+	}
+
+	.primary-link span {
+		margin-left: 0.6rem;
+		color: #92764f;
+	}
+
+	@media (max-width: 720px) {
+		.collaboration {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

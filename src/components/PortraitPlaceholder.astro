@@ -1,0 +1,87 @@
+<figure class="portrait-placeholder" aria-label="Portrait placeholder; an approved portrait has not been supplied">
+	<div class="portrait-frame">
+		<div class="portrait-mark" aria-hidden="true">MF</div>
+		<span class="frame-index" aria-hidden="true">01 — PROFILE</span>
+		<span class="frame-note" aria-hidden="true">PORTRAIT TO BE ADDED</span>
+		<div class="frame-line frame-line-one" aria-hidden="true"></div>
+		<div class="frame-line frame-line-two" aria-hidden="true"></div>
+	</div>
+	<figcaption>Portrait placeholder · awaiting an approved personal photo</figcaption>
+</figure>
+
+<style>
+	.portrait-placeholder {
+		margin: 0;
+	}
+
+	.portrait-frame {
+		position: relative;
+		display: grid;
+		min-height: 390px;
+		place-items: center;
+		overflow: hidden;
+		background:
+			radial-gradient(ellipse at 50% 38%, rgba(183, 155, 117, 0.16), transparent 48%),
+			var(--color-sand);
+	}
+
+	.portrait-mark {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		width: min(60%, 260px);
+		aspect-ratio: 0.82;
+		place-items: center;
+		border: 1px solid rgba(32, 43, 53, 0.38);
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: clamp(4rem, 9vw, 7.5rem);
+		letter-spacing: -0.1em;
+	}
+
+	.frame-index,
+	.frame-note {
+		position: absolute;
+		z-index: 1;
+		color: var(--color-muted);
+		font-size: 0.55rem;
+		letter-spacing: 0.12em;
+	}
+
+	.frame-index {
+		top: 1rem;
+		left: 1rem;
+	}
+
+	.frame-note {
+		right: 1rem;
+		bottom: 1rem;
+	}
+
+	.frame-line {
+		position: absolute;
+		width: 70%;
+		height: 1px;
+		background: rgba(32, 43, 53, 0.16);
+	}
+
+	.frame-line-one {
+		transform: rotate(55deg);
+	}
+
+	.frame-line-two {
+		transform: rotate(-55deg);
+	}
+
+	figcaption {
+		margin-top: 0.65rem;
+		color: var(--color-muted);
+		font-size: 0.62rem;
+	}
+
+	@media (max-width: 680px) {
+		.portrait-frame {
+			min-height: 320px;
+		}
+	}
+</style>

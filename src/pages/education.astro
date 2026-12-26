@@ -1,0 +1,140 @@
+---
+import PageHeading from "../components/PageHeading.astro";
+import AchievementShowcase from "../components/AchievementShowcase.astro";
+import CertificateGallery from "../components/CertificateGallery.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { education } from "../data/education";
+---
+
+<SiteLayout
+	title="Education & Achievements"
+	description="Education, professional credentials, and selected achievements of Muhammad Firas Syafiq."
+>
+	<PageHeading
+		eyebrow="Education & achievements"
+		title="Learning, leadership, and recognition."
+		intro="An academic foundation in management, continued learning, and selected achievements documented in my CV."
+	/>
+	<section class="education-record" aria-labelledby="education-title">
+		<div class="identity">
+			<p class="eyebrow">Education</p>
+			<p class="wordmark">{education.institution}</p>
+		</div>
+		<div class="education-copy">
+			<h2 id="education-title">{education.degree}</h2>
+			<p>{education.period}</p>
+		</div>
+		<p class="gpa">GPA<br /><strong>{education.gpa}</strong></p>
+	</section>
+	<CertificateGallery />
+	<p class="language-note">
+		<strong>Languages</strong>
+		<span>Indonesian (Native) · English (Professional working proficiency)</span>
+	</p>
+	<AchievementShowcase />
+	<p class="source-note">Education and achievement summaries are cross-checked against the supplied CV and original public-safe documents.</p>
+	<p class="back-link"><a href="/experience/">Explore professional experience <span aria-hidden="true">↗</span></a></p>
+</SiteLayout>
+
+<style>
+	.education-record {
+		display: grid;
+		grid-template-columns: minmax(150px, 0.55fr) minmax(0, 1.2fr) minmax(90px, 0.3fr);
+		gap: 1.5rem;
+		align-items: center;
+		padding: 2rem 0;
+		border-top: 1px solid var(--color-ink);
+		border-bottom: 1px solid var(--color-line);
+		background: linear-gradient(90deg, rgba(230, 226, 217, 0.72), rgba(230, 226, 217, 0));
+	}
+
+	.wordmark {
+		margin: 0.75rem 0 0;
+		color: var(--color-muted);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+	}
+
+	.education-copy h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3vw, 2.4rem);
+		font-weight: 400;
+		letter-spacing: -0.03em;
+	}
+
+	.education-copy p,
+	.gpa {
+		color: var(--color-muted);
+		font-size: 0.8rem;
+		line-height: 1.7;
+	}
+
+	.education-copy p {
+		margin: 0.5rem 0 0;
+	}
+
+	.gpa {
+		margin: 0;
+		text-align: right;
+	}
+
+	.gpa strong {
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1.35rem;
+		font-weight: 500;
+	}
+
+	.language-note {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		margin: 0 0 3.5rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+		font-size: 0.78rem;
+	}
+
+	.language-note span {
+		color: var(--color-muted);
+	}
+
+	.source-note {
+		margin: 1.5rem 0;
+		color: var(--color-muted);
+		font-size: 0.72rem;
+	}
+
+	.back-link {
+		margin: 0 0 6rem;
+		font-size: 0.8rem;
+	}
+
+	a {
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	@media (max-width: 640px) {
+		.education-record {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 1.25rem;
+			padding: 1.5rem 1rem;
+		}
+
+		.identity,
+		.education-copy {
+			grid-column: 1 / -1;
+		}
+
+		.gpa {
+			grid-column: 1 / -1;
+			text-align: left;
+		}
+
+	}
+</style>

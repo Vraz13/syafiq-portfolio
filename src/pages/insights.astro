@@ -1,0 +1,103 @@
+---
+import { getCollection } from "astro:content";
+import InsightCard from "../components/InsightCard.astro";
+import PageHeading from "../components/PageHeading.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { insightCategories } from "../data/site";
+
+const insights = await getCollection("insights", ({ data }) => data.status === "published");
+---
+
+<SiteLayout
+	title="Insights"
+	description="Professional perspectives on HR technology, HRIS, people analytics, operations, automation, and digital transformation."
+>
+	<PageHeading
+		eyebrow="Insights"
+		title="Ideas for better people systems."
+		intro="Professional articles and knowledge sharing across people, process, and technology."
+	/>
+	<section class="insights-content" aria-label="Published insights">
+		{
+			insights.length > 0 ? (
+				<div class="insight-grid">
+					{insights.map((insight) => <InsightCard insight={insight} />)}
+				</div>
+			) : (
+				<div class="empty-state">
+					<p class="eyebrow">Editorial desk</p>
+					<h2>Ideas for better people systems.</h2>
+					<p>
+						No articles are published yet. Insights will appear here once an article is ready and
+						approved for publication.
+					</p>
+				</div>
+			)
+		}
+		<div class="topics">
+			<p class="eyebrow">Topics</p>
+			<ul>{insightCategories.map((category) => <li>{category}</li>)}</ul>
+		</div>
+	</section>
+</SiteLayout>
+
+<style>
+	.insights-content {
+		padding-bottom: 5rem;
+	}
+
+	.insight-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2rem;
+		padding: 0.5rem 0 3rem;
+	}
+
+	.empty-state {
+		max-width: 760px;
+		margin: 0 0 3rem;
+		padding: 1.5rem 0 2rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.empty-state h2 {
+		margin: 0.8rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3vw, 2rem);
+		font-weight: 400;
+		letter-spacing: -0.04em;
+	}
+
+	.empty-state > p:last-child {
+		max-width: 640px;
+		color: var(--color-muted);
+		font-size: 0.88rem;
+		line-height: 1.7;
+	}
+
+	.topics {
+		padding-top: 2rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.topics ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.topics li {
+		padding: 0.55rem 0.7rem;
+		background: var(--color-sand);
+		font-size: 0.72rem;
+	}
+
+	@media (max-width: 680px) {
+		.insight-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,151 @@
+---
+interface Props {
+	steps: {
+		label: string;
+		detail: string;
+		state: "artifact" | "reported" | "unverified";
+	}[];
+}
+
+const { steps } = Astro.props;
+const stateLabels = {
+	artifact: "Artifact-backed",
+	reported: "Self-reported",
+	unverified: "Unverified",
+};
+---
+
+<figure class="evidence-flow">
+	<figcaption>
+		<span>Workflow &amp; evidence boundary</span>
+	</figcaption>
+	<ol>
+		{
+			steps.map((step, index) => (
+				<li class={`flow-step state-${step.state}`}>
+					<div class="step-heading">
+						<span class="step-number">0{index + 1}</span>
+						<span class="step-state">{stateLabels[step.state]}</span>
+					</div>
+					<h3>{step.label}</h3>
+					<p>{step.detail}</p>
+				</li>
+			))
+		}
+	</ol>
+	<p class="flow-note">
+		This diagram summarizes the reviewed evidence boundary; it does not represent a confirmed system
+		configuration or production workflow.
+	</p>
+</figure>
+
+<style>
+	.evidence-flow {
+		margin: 2rem 0 0;
+		padding: clamp(1rem, 3vw, 1.7rem);
+		border: 1px solid var(--color-line);
+		background:
+			linear-gradient(135deg, rgba(230, 226, 217, 0.68), rgba(246, 244, 239, 0.94) 54%),
+			var(--color-paper);
+	}
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		align-items: center;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--color-line);
+		color: var(--color-ink);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	figcaption strong {
+		color: var(--color-muted);
+		font-size: 0.58rem;
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		text-transform: none;
+	}
+
+	ol {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 0.7rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.flow-step {
+		position: relative;
+		min-height: 155px;
+		padding: 0.9rem;
+		border-top: 2px solid var(--color-line);
+		background: rgba(255, 255, 255, 0.68);
+	}
+
+	.state-artifact {
+		border-top-color: #697b73;
+	}
+
+	.state-reported {
+		border-top-color: var(--color-bronze);
+	}
+
+	.state-unverified {
+		border-top-color: #87969a;
+		background: rgba(230, 226, 217, 0.35);
+	}
+
+	.step-heading {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+		align-items: center;
+	}
+
+	.step-number {
+		color: var(--color-bronze-text);
+		font-family: var(--font-display);
+		font-size: 1.2rem;
+	}
+
+	.step-state {
+		color: var(--color-muted);
+		font-size: 0.55rem;
+		letter-spacing: 0.07em;
+		text-align: right;
+		text-transform: uppercase;
+	}
+
+	h3 {
+		margin: 0.7rem 0 0.35rem;
+		font-family: var(--font-display);
+		font-size: 1.1rem;
+		font-weight: 400;
+		line-height: 1.2;
+	}
+
+	.flow-step p,
+	.flow-note {
+		color: var(--color-muted);
+		font-size: 0.68rem;
+		line-height: 1.65;
+	}
+
+	.flow-step p {
+		margin: 0;
+	}
+
+	.flow-note {
+		margin: 1rem 0 0;
+		padding-top: 0.8rem;
+		border-top: 1px solid var(--color-line);
+		font-size: 0.64rem;
+	}
+</style>

@@ -1,0 +1,124 @@
+---
+import { portraitAsset } from "../data/assets";
+
+interface Props {
+	loading?: "eager" | "lazy";
+}
+
+const { loading = "lazy" } = Astro.props;
+---
+
+<figure class="professional-portrait">
+	{
+		portraitAsset.src ? (
+			<img
+				src={portraitAsset.src}
+				alt={portraitAsset.alt}
+				width="800"
+				height="1000"
+				loading={loading}
+				fetchpriority={loading === "eager" ? "high" : "auto"}
+			/>
+		) : (
+			<div class="portrait-pending" role="img" aria-label={portraitAsset.alt}>
+				<span class="portrait-index">PROFILE / 01</span>
+				<span class="portrait-initials" aria-hidden="true">MF</span>
+				<span class="portrait-message">Approved portrait pending</span>
+				<span class="portrait-caption">No stock or generated image used</span>
+			</div>
+		)
+	}
+	<figcaption>{portraitAsset.caption}</figcaption>
+</figure>
+
+<style>
+	.professional-portrait {
+		margin: 0;
+	}
+
+	.professional-portrait img,
+	.portrait-pending {
+		display: grid;
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		border: 1px solid var(--color-line);
+		background:
+			radial-gradient(ellipse at 50% 38%, rgba(183, 155, 117, 0.2), transparent 48%),
+			linear-gradient(150deg, var(--color-sand), #eeece5 70%);
+		object-fit: cover;
+	}
+
+	.portrait-pending {
+		position: relative;
+		place-items: center;
+		overflow: hidden;
+	}
+
+	.portrait-pending::before,
+	.portrait-pending::after {
+		position: absolute;
+		width: 85%;
+		height: 1px;
+		background: rgba(32, 43, 53, 0.13);
+		content: "";
+	}
+
+	.portrait-pending::before {
+		transform: rotate(61deg);
+	}
+
+	.portrait-pending::after {
+		transform: rotate(-61deg);
+	}
+
+	.portrait-index,
+	.portrait-message,
+	.portrait-caption {
+		position: absolute;
+		z-index: 1;
+		color: var(--color-muted);
+		font-size: 0.58rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.portrait-index {
+		top: 1rem;
+		left: 1rem;
+	}
+
+	.portrait-message {
+		right: 1rem;
+		bottom: 2.5rem;
+		left: 1rem;
+		text-align: center;
+	}
+
+	.portrait-caption {
+		right: 1rem;
+		bottom: 1rem;
+		font-size: 0.5rem;
+		text-align: right;
+	}
+
+	.portrait-initials {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		width: 64%;
+		aspect-ratio: 0.82;
+		place-items: center;
+		border: 1px solid rgba(32, 43, 53, 0.35);
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: clamp(4rem, 10vw, 7rem);
+		letter-spacing: -0.1em;
+	}
+
+	figcaption {
+		margin-top: 0.6rem;
+		color: var(--color-muted);
+		font-size: 0.64rem;
+		line-height: 1.6;
+	}
+</style>

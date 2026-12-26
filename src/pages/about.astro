@@ -1,0 +1,276 @@
+---
+import PageHeading from "../components/PageHeading.astro";
+import AchievementShowcase from "../components/AchievementShowcase.astro";
+import CertificateGallery from "../components/CertificateGallery.astro";
+import ProfessionalPortrait from "../components/ProfessionalPortrait.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { achievementAssets } from "../data/assets";
+import { education } from "../data/education";
+import { site } from "../data/site";
+---
+
+<SiteLayout
+	title="About"
+	description="Learn about Muhammad Firas Syafiq's professional focus across HR operations, people analytics, and HR technology."
+>
+	<PageHeading
+		eyebrow="About"
+		title="People operations, with a systems perspective."
+		intro="A practice shaped by hands-on experience across HR services, payroll, project operations, and human capital."
+	/>
+	<section class="about-profile" aria-labelledby="about-title">
+		<div class="profile-visual"><ProfessionalPortrait /></div>
+		<div class="profile-copy">
+			<p class="eyebrow">How I think about the work</p>
+			<h2 id="about-title">People processes are human systems.</h2>
+			<p>
+				My path has moved through human-capital administration, regional HR and payroll services,
+				corporate HR support, project operations, and HR operations. Each setting has made the
+				people behind the process as important to me as the data or tool.
+			</p>
+			<p>
+				I approach people analytics and digital transformation from the work outward: understand the
+				handoff, make information easier to use, and choose practical tools around the people who
+				need them. I distinguish a prepared artifact from a deployed system—and both from a measured
+				outcome.
+			</p>
+			<div class="focus-list" aria-label="Professional focus areas">
+				{site.focusAreas.map((area, index) => <span><small>0{index + 1}</small>{area}</span>)}
+			</div>
+			<nav class="profile-links" aria-label="Explore my profile">
+				<a href="/experience/">Explore experience <span aria-hidden="true">↗</span></a>
+				<a href="/education/">Education &amp; achievements <span aria-hidden="true">↗</span></a>
+			</nav>
+		</div>
+	</section>
+	<section class="career-lenses" aria-label="Career progression">
+		<div>
+			<p class="eyebrow">Career progression</p>
+			<h2>From service delivery to <em>operational design.</em></h2>
+		</div>
+		<ol>
+			<li>
+				<span>01</span>
+				<div><strong>Human capital &amp; HR services</strong><p>People administration, recruitment support, payroll services, and compliance work.</p></div>
+			</li>
+			<li>
+				<span>02</span>
+				<div><strong>Corporate HR &amp; project operations</strong><p>Employee-facing HR support alongside purchasing, document control, and operational coordination.</p></div>
+			</li>
+			<li>
+				<span>03</span>
+				<div><strong>HR operations &amp; digital tools</strong><p>Reporting materials, structured data preparation, and workflow documentation, with evidence boundaries made explicit.</p></div>
+			</li>
+		</ol>
+	</section>
+	<section class="academic-profile" aria-labelledby="academic-profile-title">
+		<div>
+			<p class="eyebrow">Academic background</p>
+			<h2 id="academic-profile-title">{education.degree}</h2>
+			<p>{education.institution} · {education.period}</p>
+		</div>
+		<a href="/education/">Explore education &amp; achievements <span aria-hidden="true">↗</span></a>
+	</section>
+	<CertificateGallery title="Academic & professional credentials" />
+	<AchievementShowcase items={achievementAssets.slice(0, 3)} title="A few milestones" />
+</SiteLayout>
+
+<style>
+	.about-profile {
+		display: grid;
+		grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+		gap: clamp(2rem, 8vw, 8rem);
+		align-items: start;
+		padding: 2.5rem 0 6rem;
+	}
+
+	.profile-visual {
+		max-width: 420px;
+	}
+
+	.profile-copy {
+		max-width: 720px;
+	}
+
+	.profile-visual {
+		position: sticky;
+		top: 6rem;
+	}
+
+	.profile-copy h2 {
+		max-width: 630px;
+		margin: 0.9rem 0 1.25rem;
+		font-family: var(--font-display);
+		font-size: clamp(2.3rem, 4.5vw, 4.1rem);
+		font-weight: 400;
+		letter-spacing: -0.055em;
+		line-height: 1.02;
+	}
+
+	.profile-copy > p:not(.eyebrow) {
+		max-width: 620px;
+		color: var(--color-muted);
+		font-size: 0.9rem;
+		line-height: 1.9;
+	}
+
+	.focus-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0;
+		margin-top: 2rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.focus-list span {
+		display: flex;
+		gap: 0.75rem;
+		align-items: baseline;
+		padding: 0.85rem 0;
+		border-bottom: 1px solid var(--color-line);
+		font-size: 0.74rem;
+	}
+
+	.focus-list small {
+		color: var(--color-bronze-text);
+		font-size: 0.6rem;
+	}
+
+	.profile-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		margin-top: 1.75rem;
+	}
+
+	.profile-links a {
+		font-size: 0.76rem;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	.profile-links span {
+		margin-left: 0.35rem;
+		color: var(--color-bronze-text);
+	}
+
+	.career-lenses {
+		display: grid;
+		grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+		gap: clamp(2rem, 8vw, 8rem);
+		padding: 3rem 0 6rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.academic-profile {
+		display: flex;
+		justify-content: space-between;
+		gap: 2rem;
+		align-items: end;
+		padding: 2rem 0;
+		border-top: 1px solid var(--color-line);
+		background: linear-gradient(90deg, rgba(230, 226, 217, 0.52), transparent);
+	}
+
+	.academic-profile h2 {
+		margin: 0.55rem 0 0.2rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3vw, 2.2rem);
+		font-weight: 400;
+		letter-spacing: -0.035em;
+	}
+
+	.academic-profile p:last-child {
+		margin: 0;
+		color: var(--color-muted);
+		font-size: 0.76rem;
+	}
+
+	.academic-profile a {
+		flex: 0 0 auto;
+		font-size: 0.72rem;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	.academic-profile a span {
+		color: var(--color-bronze-text);
+	}
+
+	.career-lenses h2 {
+		max-width: 430px;
+		margin: 0.9rem 0 0;
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-weight: 400;
+		letter-spacing: -0.05em;
+		line-height: 1.06;
+	}
+
+	.career-lenses h2 em {
+		color: var(--color-bronze-text);
+		font-weight: 400;
+	}
+
+	.career-lenses ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.career-lenses li {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		gap: 1rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.career-lenses li > span {
+		color: var(--color-bronze-text);
+		font-size: 0.65rem;
+	}
+
+	.career-lenses strong {
+		font-family: var(--font-display);
+		font-size: 1.2rem;
+		font-weight: 400;
+	}
+
+	.career-lenses li p {
+		margin: 0.4rem 0 0;
+		color: var(--color-muted);
+		font-size: 0.76rem;
+		line-height: 1.7;
+	}
+
+	@media (max-width: 720px) {
+		.about-profile {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+			padding-top: 1.5rem;
+		}
+
+		.profile-visual {
+			width: min(100%, 420px);
+			position: static;
+		}
+
+		.career-lenses {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.academic-profile {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 1rem;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.focus-list {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

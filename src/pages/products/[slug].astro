@@ -1,0 +1,169 @@
+---
+import { getCollection, render } from "astro:content";
+import { contact } from "../../data/contact";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export async function getStaticPaths() {
+	const products = await getCollection("products", ({ data }) => data.status === "published");
+
+	return products.map((product) => ({
+		params: { slug: product.id },
+		props: { product },
+	}));
+}
+
+const { product } = Astro.props;
+const { Content } = await render(product);
+const inquirySubject = encodeURIComponent(`Product inquiry: ${product.data.name}`);
+const inquiryHref = `mailto:${contact.email}?subject=${inquirySubject}`;
+---
+
+<SiteLayout title={product.data.name} description={product.data.summary}>
+	<article class="product-detail">
+		<header>
+			<p class="eyebrow">{product.data.category} · {product.data.productStatus}</p>
+			<h1>{product.data.name}</h1>
+			<p class="summary">{product.data.summary}</p>
+		</header>
+		{
+			product.data.previewImage && (
+				<figure>
+					<img src={product.data.previewImage} alt={product.data.previewAlt ?? ""} />
+					{product.data.previewIsConcept && (
+						<figcaption>Illustrative Concept — Not a live production interface.</figcaption>
+					)}
+				</figure>
+			)
+		}
+		<div class="details">
+			{product.data.problem && <section><h2>Problem addressed</h2><p>{product.data.problem}</p></section>}
+			{product.data.targetUsers.length > 0 && (
+				<section>
+					<h2>Designed for</h2>
+					<ul>{product.data.targetUsers.map((user) => <li>{user}</li>)}</ul>
+				</section>
+			)}
+			{product.data.features.length > 0 && (
+				<section>
+					<h2>Key features</h2>
+					<ul>{product.data.features.map((feature) => <li>{feature}</li>)}</ul>
+				</section>
+			)}
+			{product.data.price && <p class="price">Pricing: {product.data.price}</p>}
+			<div class="prose"><Content /></div>
+			<div class="actions">
+				<a class="primary-link" href={inquiryHref}>Inquire by email <span aria-hidden="true">↗</span></a>
+				{product.data.demoAvailable && <a href={inquiryHref}>Request a demo</a>}
+			</div>
+			<p class="catalogue-note">Catalogue inquiries only. No checkout, payment, or subscription is available on this site.</p>
+		</div>
+	</article>
+</SiteLayout>
+
+<style>
+	.product-detail {
+		padding: clamp(4rem, 8vw, 7rem) 0 5rem;
+	}
+
+	header,
+	.details {
+		max-width: 760px;
+	}
+
+	header {
+		padding-bottom: 2rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	h1 {
+		margin: 1rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(3rem, 8vw, 5.8rem);
+		font-weight: 400;
+		letter-spacing: -0.055em;
+		line-height: 1;
+	}
+
+	.summary {
+		color: var(--color-muted);
+		font-size: 1.1rem;
+		line-height: 1.8;
+	}
+
+	figure {
+		margin: 2rem 0 3rem;
+		background: var(--color-sand);
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		max-height: 600px;
+		object-fit: cover;
+	}
+
+	figcaption {
+		padding: 0.65rem 1rem;
+		color: var(--color-muted);
+		font-size: 0.7rem;
+	}
+
+	.details {
+		margin: 3rem auto 0;
+	}
+
+	.details section {
+		margin: 0;
+		padding: 1.7rem 0;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	h2 {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-display);
+		font-size: 1.8rem;
+		font-weight: 400;
+		letter-spacing: -0.035em;
+	}
+
+	.details p,
+	.details li,
+	.prose,
+	.catalogue-note {
+		color: var(--color-muted);
+		font-size: 0.88rem;
+		line-height: 1.8;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: 2.5rem;
+	}
+
+	.actions > a:not(.primary-link) {
+		font-size: 0.8rem;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 4px;
+	}
+
+	.primary-link {
+		padding: 0.9rem 1.1rem;
+		background: var(--color-ink);
+		color: #f6f4ef;
+		font-size: 0.8rem;
+		text-decoration: none;
+	}
+
+	.primary-link span {
+		margin-left: 0.6rem;
+		color: var(--color-bronze);
+	}
+
+	.catalogue-note {
+		margin-top: 1.5rem;
+		font-size: 0.72rem;
+	}
+</style>

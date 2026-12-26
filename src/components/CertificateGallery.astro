@@ -1,0 +1,150 @@
+---
+import { certificateAssets } from "../data/assets";
+
+interface Props {
+	title?: string;
+	intro?: string;
+}
+
+const {
+	title = "Certificates & academic credentials",
+	intro = "Selected original credentials are shown where supplied; pending items remain clearly identified.",
+} = Astro.props;
+---
+
+<section class="certificate-gallery" aria-labelledby="certificate-gallery-title">
+	<div class="gallery-heading">
+		<p class="eyebrow">Credentials</p>
+		<h2 id="certificate-gallery-title">{title}</h2>
+		<p>{intro}</p>
+	</div>
+	<div class="certificate-grid">
+		{
+			certificateAssets.map((certificate) => (
+				<article class="credential">
+					<div class="document-slot" role="img" aria-label={certificate.alt}>
+						{certificate.src ? (
+							<img src={certificate.src} alt={certificate.alt} loading="lazy" />
+						) : (
+							<>
+								<span class="slot-kicker">Original document</span>
+								<strong>Visual pending</strong>
+								<span>{certificate.status}</span>
+							</>
+						)}
+					</div>
+					<div class="credential-caption">
+						<h3>{certificate.title}</h3>
+						<p>{certificate.detail}</p>
+						<small>{certificate.caption}</small>
+					</div>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.certificate-gallery {
+		padding: 3.5rem 0;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.gallery-heading {
+		max-width: 650px;
+		margin-bottom: 1.5rem;
+	}
+
+	h2 {
+		margin: 0.75rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+		font-weight: 400;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+	}
+
+	.gallery-heading > p:last-child,
+	.credential-caption p,
+	.credential-caption small {
+		color: var(--color-muted);
+		font-size: 0.76rem;
+		line-height: 1.7;
+	}
+
+	.certificate-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.credential {
+		min-width: 0;
+		border: 1px solid var(--color-line);
+		background: rgba(230, 226, 217, 0.22);
+	}
+
+	.document-slot {
+		position: relative;
+		display: flex;
+		min-height: 180px;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 0.55rem;
+		margin: 0.75rem;
+		border: 1px dashed rgba(32, 43, 53, 0.3);
+		background: rgba(246, 244, 239, 0.65);
+		color: var(--color-muted);
+		text-align: center;
+	}
+
+	.document-slot img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		max-height: 320px;
+		object-fit: contain;
+		background: var(--color-paper);
+	}
+
+	.document-slot .slot-kicker,
+	.document-slot > span:last-child {
+		font-size: 0.57rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.document-slot strong {
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1.4rem;
+		font-weight: 400;
+	}
+
+	.credential-caption {
+		padding: 0.35rem 1rem 1rem;
+	}
+
+	h3 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.15rem;
+		font-weight: 400;
+	}
+
+	.credential-caption p {
+		margin: 0.25rem 0;
+	}
+
+	.credential-caption small {
+		display: block;
+		font-size: 0.67rem;
+	}
+
+	@media (max-width: 580px) {
+		.certificate-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

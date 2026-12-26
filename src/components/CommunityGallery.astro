@@ -1,0 +1,176 @@
+---
+import { communityAssets } from "../data/assets";
+
+interface Props {
+	title?: string;
+}
+
+const { title = "Community & organizational involvement" } = Astro.props;
+---
+
+<section class="community-gallery" aria-labelledby="community-gallery-title">
+	<div class="gallery-heading">
+		<p class="eyebrow">Community &amp; leadership</p>
+		<h2 id="community-gallery-title">{title}</h2>
+		<p>Roles and dates are transcribed from the supplied CV. No event photography has been supplied.</p>
+	</div>
+	<div class="community-grid">
+		{
+			communityAssets.map((item, index) => (
+				<article class="community-card">
+					{item.src ? (
+						<img class="community-photo" src={item.src} alt={item.alt} loading="lazy" />
+					) : (
+						<div class="community-visual" role="img" aria-label={item.alt}>
+							<span class="community-index">COMMUNITY / 0{index + 1}</span>
+							<span class="visual-pending">Original activity visual pending</span>
+							<span class="visual-status">{item.status}</span>
+						</div>
+					)}
+					<div class="community-caption">
+						<p class="period">{item.period}</p>
+						<h3>{item.organization}</h3>
+						<p class="role">{item.role}</p>
+						<p class="contribution">{item.contribution}</p>
+						<small>{item.caption}</small>
+					</div>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.community-gallery {
+		padding: 3.5rem 0;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.gallery-heading {
+		max-width: 650px;
+		margin-bottom: 1.5rem;
+	}
+
+	h2 {
+		margin: 0.75rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+		font-weight: 400;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+	}
+
+	.gallery-heading > p:last-child,
+	.community-caption p,
+	.community-caption small {
+		color: var(--color-muted);
+		font-size: 0.74rem;
+		line-height: 1.7;
+	}
+
+	.community-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.community-card {
+		min-width: 0;
+		border-top: 1px solid var(--color-ink);
+	}
+
+	.community-visual {
+		position: relative;
+		display: grid;
+		min-height: 175px;
+		place-items: center;
+		overflow: hidden;
+		margin-top: 0.65rem;
+		border: 1px dashed rgba(32, 43, 53, 0.25);
+		background:
+			radial-gradient(ellipse at 50% 40%, rgba(183, 155, 117, 0.12), transparent 55%),
+			var(--color-sand);
+	}
+
+	.community-photo {
+		display: block;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		margin-top: 0.65rem;
+		border: 1px solid var(--color-line);
+		background: var(--color-sand);
+		object-fit: contain;
+	}
+
+	.community-index,
+	.visual-status {
+		position: absolute;
+		color: var(--color-muted);
+		font-size: 0.54rem;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+	}
+
+	.community-index {
+		top: 0.7rem;
+		left: 0.7rem;
+	}
+
+	.visual-status {
+		right: 0.65rem;
+		bottom: 0.6rem;
+	}
+
+	.visual-pending {
+		padding: 0.5rem;
+		color: var(--color-muted);
+		font-size: 0.63rem;
+		text-align: center;
+	}
+
+	.community-caption {
+		padding: 0.85rem 0 0.25rem;
+	}
+
+	.period {
+		margin: 0 0 0.35rem;
+		color: var(--color-bronze-text) !important;
+		font-size: 0.62rem !important;
+	}
+
+	h3 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 400;
+		line-height: 1.25;
+	}
+
+	.role {
+		margin: 0.35rem 0 0;
+		color: var(--color-ink) !important;
+		font-size: 0.72rem !important;
+	}
+
+	.contribution {
+		margin: 0.5rem 0;
+		font-size: 0.7rem !important;
+	}
+
+	.community-caption small {
+		display: block;
+		font-size: 0.62rem;
+	}
+
+	@media (max-width: 800px) {
+		.community-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 540px) {
+		.community-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

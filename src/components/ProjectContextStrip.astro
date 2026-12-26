@@ -1,0 +1,183 @@
+---
+interface Props {
+	category: string;
+	tools: string[];
+	evidenceStatus: string;
+	organization?: string;
+}
+
+const { category, tools, evidenceStatus, organization } = Astro.props;
+const evidenceLabels: Record<string, string> = {
+	artifact: "Artifact-backed",
+	reported: "Self-reported",
+	mixed: "Mixed evidence",
+	"supporting-only": "Supporting evidence",
+};
+const toolIcon = (tool: string) => {
+	const normalized = tool.toLowerCase();
+	if (normalized.includes("excel")) return "XL";
+	if (normalized.includes("lark")) return "LK";
+	if (normalized.includes("word")) return "W";
+	if (normalized.includes("powerpoint")) return "P";
+	if (normalized.includes("office")) return "MS";
+	return "TO";
+};
+const toolLogo = (tool: string) => {
+	const normalized = tool.toLowerCase();
+	if (normalized.includes("excel")) return "/images/logos/microsoft-excel.svg";
+	if (normalized.includes("lark")) return "/images/logos/lark.png";
+	return null;
+};
+---
+
+<aside class="project-context-strip" aria-label="Project tools and evidence context">
+	<div class="context-item">
+		<span>Work context</span>
+		{organization ? (
+			<div class="company-wordmark" aria-label={organization}>
+				<span class="company-mark" aria-hidden="true">E</span>
+				<strong>{organization}</strong>
+			</div>
+		) : (
+			<strong>Cross-functional HR operations</strong>
+		)}
+	</div>
+	<div class="context-item">
+		<span>Evidence basis</span>
+		<strong>{evidenceLabels[evidenceStatus] ?? evidenceStatus}</strong>
+	</div>
+	<div class="context-item tool-context">
+		<span>Tools &amp; platforms</span>
+		<ul>
+			{tools.map((tool) => (
+				<li>
+					{toolLogo(tool) ? (
+						<img src={toolLogo(tool)!} alt="" width="24" height="24" loading="eager" />
+					) : (
+						<b aria-hidden="true">{toolIcon(tool)}</b>
+					)}
+					<span>{tool}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</aside>
+
+<style>
+	.project-context-strip {
+		display: grid;
+		grid-template-columns: 1fr 0.8fr 1.5fr;
+		gap: 0;
+		margin: 0 0 2.5rem;
+		border-top: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.context-item {
+		min-width: 0;
+		padding: 1rem 1.1rem;
+		border-right: 1px solid var(--color-line);
+	}
+
+	.context-item:last-child {
+		border-right: 0;
+	}
+
+	.context-item > span {
+		display: block;
+		margin-bottom: 0.35rem;
+		color: var(--color-muted);
+		font-size: 0.56rem;
+		letter-spacing: 0.11em;
+		text-transform: uppercase;
+	}
+
+	.context-item > strong {
+		font-family: var(--font-display);
+		font-size: 0.95rem;
+		font-weight: 400;
+	}
+
+	.company-wordmark {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.company-mark {
+		display: grid;
+		width: 2rem;
+		height: 2rem;
+		flex: 0 0 auto;
+		place-items: center;
+		border: 1px solid var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1rem;
+	}
+
+	.company-wordmark strong {
+		font-family: var(--font-display);
+		font-size: 0.95rem;
+		font-weight: 400;
+		line-height: 1.25;
+	}
+
+	.tool-context ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tool-context li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		padding: 0.35rem 0.5rem;
+		border: 1px solid var(--color-line);
+		color: var(--color-muted);
+		font-size: 0.62rem;
+		line-height: 1.35;
+	}
+
+	.tool-context li b {
+		display: grid;
+		width: 1.55rem;
+		height: 1.55rem;
+		flex: 0 0 auto;
+		place-items: center;
+		background: var(--color-ink);
+		color: var(--color-paper);
+		font-size: 0.48rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+	}
+
+	.tool-context li img {
+		width: 1.55rem;
+		height: 1.55rem;
+		flex: 0 0 auto;
+		object-fit: contain;
+	}
+
+	.tool-context li span {
+		min-width: 0;
+	}
+
+	@media (max-width: 680px) {
+		.project-context-strip {
+			grid-template-columns: 1fr;
+		}
+
+		.context-item {
+			border-right: 0;
+			border-bottom: 1px solid var(--color-line);
+		}
+
+		.context-item:last-child {
+			border-bottom: 0;
+		}
+	}
+</style>

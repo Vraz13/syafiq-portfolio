@@ -1,0 +1,118 @@
+---
+import { projectImageAssets } from "../data/assets";
+
+interface ProjectVisual {
+	src: string;
+	alt: string;
+	label: string;
+	type: "cover" | "architecture" | "workflow" | "interface";
+	isConcept: boolean;
+}
+
+interface Props {
+	items: ProjectVisual[];
+}
+
+const { items } = Astro.props;
+const registeredVisuals = items.map((visual) => {
+	const asset = projectImageAssets.find((candidate) => candidate.src === visual.src);
+	return { ...visual, src: asset?.status === "Available" ? asset.src : null };
+});
+---
+
+{
+	registeredVisuals.length > 0 && (
+		<section class="project-image-gallery" aria-label="Project visual gallery">
+			{registeredVisuals.map((visual, index) => (
+				<figure class:list={["project-visual", { "cover-visual": visual.type === "cover" }]}>
+					{visual.src ? (
+						<img src={visual.src} alt={visual.alt} loading={index === 0 ? "eager" : "lazy"} />
+					) : (
+						<div class="visual-pending" role="img" aria-label={visual.alt}>
+							<span>Project visual pending</span>
+							<small>No approved image is registered for this item.</small>
+						</div>
+					)}
+					<figcaption>
+						<span>{visual.label}</span>
+					</figcaption>
+				</figure>
+			))}
+		</section>
+	)
+}
+
+<style>
+	.project-image-gallery {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 1.2rem;
+		margin: 0 0 2.5rem;
+	}
+
+	.project-visual {
+		grid-column: span 6;
+		min-width: 0;
+		margin: 0;
+		border: 1px solid var(--color-line);
+		background: var(--color-sand);
+	}
+
+	.project-visual.cover-visual {
+		grid-column: 1 / -1;
+	}
+
+	.project-visual img {
+		display: block;
+		width: 100%;
+		max-height: 700px;
+		aspect-ratio: 16 / 9;
+		object-fit: contain;
+		background: var(--color-sand);
+	}
+
+	.visual-pending {
+		display: flex;
+		min-height: 220px;
+		aspect-ratio: 16 / 9;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 1rem;
+		background: linear-gradient(135deg, rgba(230, 226, 217, 0.7), var(--color-paper));
+		color: var(--color-muted);
+		text-align: center;
+	}
+
+	.visual-pending small {
+		font-size: 0.62rem;
+	}
+
+	.project-visual figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.7rem 1rem;
+		color: var(--color-muted);
+		font-size: 0.68rem;
+		line-height: 1.5;
+	}
+
+	.project-visual figcaption strong {
+		color: var(--color-ink);
+		font-weight: 500;
+	}
+
+	@media (max-width: 640px) {
+		.project-image-gallery {
+			grid-template-columns: 1fr;
+		}
+
+		.project-visual,
+		.project-visual.cover-visual {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

@@ -1,0 +1,174 @@
+---
+import PageHeading from "../components/PageHeading.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { contact } from "../data/contact";
+---
+
+<SiteLayout
+	title="Contact"
+	description="Contact Muhammad Firas Syafiq about HR operations, people analytics, HR technology, and digital transformation."
+>
+	<PageHeading
+		eyebrow="Contact"
+		title="Let’s start a conversation."
+		intro="For opportunities and conversations around HRIS, HR technology, people analytics, and digital transformation."
+	/>
+	<section class="contact-grid" aria-label="Professional contact details">
+		<div class="primary-contact">
+			<p class="eyebrow">Primary contact · Email</p>
+			<a class="email-link" href={`mailto:${contact.email}`}>{contact.email}</a>
+			<div class="email-actions">
+				<a class="primary-link" href={`mailto:${contact.email}`}>Write an email <span aria-hidden="true">↗</span></a>
+				<button type="button" data-copy-email={contact.email}>Copy email</button>
+			</div>
+			<p class="copy-status" role="status" aria-live="polite" data-copy-status></p>
+		</div>
+		<aside class="social-panel">
+			<p class="eyebrow">Professional links</p>
+			<a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+			{
+				contact.socialLinks.map(({ href, label }) => (
+					<a href={href} target="_blank" rel="noreferrer">{label} <span aria-hidden="true">↗</span></a>
+				))
+			}
+		</aside>
+	</section>
+	<section class="cv-note">
+		<p class="eyebrow">CV</p>
+		<p>A downloadable CV will be available here when the approved file is supplied.</p>
+	</section>
+</SiteLayout>
+
+<script>
+	const copyButton = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+	const copyStatus = document.querySelector<HTMLElement>("[data-copy-status]");
+
+	copyButton?.addEventListener("click", async () => {
+		const email = copyButton.dataset.copyEmail;
+		if (!email || !copyStatus) return;
+
+		try {
+			await navigator.clipboard.writeText(email);
+			copyStatus.textContent = "Email address copied.";
+		} catch {
+			copyStatus.textContent = "Copy is unavailable here. Use the email link above instead.";
+		}
+	});
+</script>
+
+<style>
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1.5fr 0.7fr;
+		gap: 1rem;
+		padding: 2.5rem 0 3rem;
+	}
+
+	.primary-contact,
+	.social-panel {
+		padding: clamp(1.5rem, 4vw, 3rem);
+	}
+
+	.primary-contact {
+		background: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.primary-contact .eyebrow {
+		color: #d4c1a5;
+	}
+
+	.social-panel {
+		background: var(--color-sand);
+	}
+
+	.email-link {
+		display: inline-block;
+		margin-top: 1.25rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 3.7vw, 2.8rem);
+		letter-spacing: -0.04em;
+		color: var(--color-paper);
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 6px;
+		overflow-wrap: anywhere;
+	}
+
+	.email-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 1.5rem;
+	}
+
+	.primary-link {
+		padding: 0.9rem 1.1rem;
+		background: var(--color-paper);
+		color: var(--color-ink);
+		font-size: 0.8rem;
+		text-decoration: none;
+	}
+
+	.primary-link span,
+	.social-panel span {
+		margin-left: 0.45rem;
+		color: #92764f;
+	}
+
+	button {
+		padding: 0.85rem 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-paper);
+		font: inherit;
+		font-size: 0.78rem;
+		text-decoration: underline;
+		text-decoration-color: #d4c1a5;
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+
+	.copy-status {
+		min-height: 1.2rem;
+		margin: 0.75rem 0 0;
+		color: rgba(246, 244, 239, 0.7);
+		font-size: 0.72rem;
+	}
+
+	.social-panel {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	.social-panel > a {
+		display: flex;
+		width: 100%;
+		justify-content: space-between;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--color-line);
+		font-size: 0.82rem;
+		text-decoration: none;
+	}
+
+	.cv-note {
+		max-width: 760px;
+		margin-bottom: 6rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.cv-note > p:not(.eyebrow) {
+		color: var(--color-muted);
+		font-size: 0.85rem;
+		line-height: 1.7;
+	}
+
+	@media (max-width: 680px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

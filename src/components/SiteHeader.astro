@@ -1,0 +1,223 @@
+---
+import { site } from "../data/site";
+
+const currentPath = Astro.url.pathname;
+const isCurrentPage = (href: string) =>
+	currentPath === href || (href !== "/" && currentPath.startsWith(href));
+---
+
+<header class="site-header">
+	<a class="wordmark" href="/" aria-label={`${site.name} home`}>
+		<span class="monogram" aria-hidden="true">MF</span>
+		<span class="wordmark-copy">
+			<strong>{site.name}</strong>
+			<small>HR · PEOPLE · SYSTEMS</small>
+		</span>
+	</a>
+	<nav class="desktop-navigation" aria-label="Main navigation">
+		<ul>
+			{
+				site.navigation.map(({ href, label }) => (
+					<li>
+						<a href={href} aria-current={isCurrentPage(href) ? "page" : undefined}>{label}</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+	<details class="mobile-navigation">
+		<summary aria-label="Open main navigation">Menu <span aria-hidden="true">+</span></summary>
+		<nav aria-label="Mobile navigation">
+			<ul>
+				{
+					site.navigation.map(({ href, label }) => (
+						<li>
+							<a href={href} aria-current={isCurrentPage(href) ? "page" : undefined}>{label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</details>
+</header>
+
+<script>
+	const mobileNavigation = document.querySelector<HTMLDetailsElement>(".mobile-navigation");
+
+	mobileNavigation?.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
+		link.addEventListener("click", () => {
+			mobileNavigation.open = false;
+		});
+	});
+
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && mobileNavigation?.open) {
+			mobileNavigation.open = false;
+			mobileNavigation.querySelector<HTMLElement>("summary")?.focus();
+		}
+	});
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		z-index: 20;
+		top: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+		padding: 0.9rem 0;
+		border-bottom: 1px solid var(--color-line);
+		background: rgba(246, 244, 239, 0.94);
+		backdrop-filter: blur(14px);
+	}
+
+	.wordmark {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		color: var(--color-ink);
+		font-size: 0.8rem;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.wordmark-copy {
+		display: grid;
+		gap: 0.15rem;
+	}
+
+	.wordmark-copy strong {
+		font-weight: 600;
+	}
+
+	.wordmark-copy small {
+		color: var(--color-muted);
+		font-size: 0.52rem;
+		font-weight: 500;
+		letter-spacing: 0.14em;
+	}
+
+	.monogram {
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		place-items: center;
+		border: 1px solid var(--color-ink);
+		color: var(--color-ink);
+		font-family: var(--font-display);
+		font-size: 1rem;
+		font-weight: 400;
+		letter-spacing: -0.08em;
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem 0.9rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	nav a {
+		color: var(--color-muted);
+		font-size: 0.7rem;
+		letter-spacing: 0.015em;
+		text-decoration: none;
+		transition: color 160ms ease;
+	}
+
+	nav a:hover,
+	nav a[aria-current="page"] {
+		color: var(--color-ink);
+	}
+
+	nav a[aria-current="page"] {
+		text-decoration: underline;
+		text-decoration-color: var(--color-bronze);
+		text-underline-offset: 5px;
+	}
+
+	.mobile-navigation {
+		display: none;
+	}
+
+	.mobile-navigation summary {
+		padding: 0.6rem 0;
+		font-size: 0.75rem;
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.mobile-navigation summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.mobile-navigation summary span {
+		margin-left: 0.5rem;
+		color: var(--color-bronze-text);
+	}
+
+	.mobile-navigation[open] summary span {
+		display: inline-block;
+		transform: rotate(45deg);
+	}
+
+	.mobile-navigation nav {
+		padding: 0.5rem 0 0.75rem;
+	}
+
+	.mobile-navigation ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.85rem 1rem;
+		justify-content: start;
+	}
+
+	@media (max-width: 880px) {
+		.site-header {
+			align-items: center;
+			flex-wrap: nowrap;
+			gap: 1rem;
+		}
+
+		.desktop-navigation {
+			display: none;
+		}
+
+		.mobile-navigation {
+			display: block;
+			min-width: 5rem;
+			text-align: right;
+		}
+
+		.mobile-navigation nav {
+			position: absolute;
+			z-index: 10;
+			top: calc(100% + 1px);
+			right: 0;
+			left: 0;
+			padding: 1rem;
+			border: 1px solid var(--color-line);
+			background: var(--color-paper);
+			text-align: left;
+			box-shadow: 0 14px 28px rgba(32, 43, 53, 0.08);
+		}
+
+		.mobile-navigation ul {
+			text-align: left;
+		}
+	}
+
+	@media (max-width: 390px) {
+		.wordmark-copy small {
+			display: none;
+		}
+	}
+</style>
