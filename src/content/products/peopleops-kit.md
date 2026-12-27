@@ -1,5 +1,5 @@
 ---
-status: draft
+status: published
 name: "PeopleOps Kit v0.1.0"
 category: "HR & People Operations"
 summary: "A lightweight, browser-local HR operations starter kit for employee records, onboarding checklists, and document readiness. Data stays in your browser. No hosted demo, accounts, or pricing."
@@ -21,6 +21,10 @@ demoAvailable: false
 PeopleOps Kit is a personal HR technology product: a lightweight HR operations starter kit, independently developed as a personal project. It is not affiliated with or commissioned by any employer.
 
 It focuses on one operational question: who needs attention today, and what is missing for each person?
+
+[View Source on GitHub](https://github.com/Vraz13/peopleops-kit)
+
+This link opens the public source repository. It is source code for review only, not a live demo: the application is not hosted or deployed.
 
 ## Technology
 
@@ -57,7 +61,7 @@ This entry is a catalogue listing for discovery and inquiries only. No checkout,
 
 ## Repository and license
 
-- Repository: [PeopleOps Kit on GitHub](https://github.com/Vraz13/peopleops-kit)
+- Source code: [View Source on GitHub](https://github.com/Vraz13/peopleops-kit)
 - License: Proprietary / All Rights Reserved. The repository is available for portfolio review; no reuse, modification, or commercial permissions are granted.
 
 ## Status
