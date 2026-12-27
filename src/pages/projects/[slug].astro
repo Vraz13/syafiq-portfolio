@@ -6,7 +6,10 @@ import ProjectImageGallery from "../../components/ProjectImageGallery.astro";
 import ProjectContextStrip from "../../components/ProjectContextStrip.astro";
 
 export async function getStaticPaths() {
-	const projects = await getCollection("projects", ({ data }) => data.caseStudy);
+	const projects = await getCollection(
+		"projects",
+		({ data }) => data.caseStudy && data.status === "published",
+	);
 
 	return projects.map((project) => ({
 		params: { slug: project.id },
@@ -15,7 +18,10 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const allProjects = await getCollection("projects", ({ data }) => data.caseStudy);
+const allProjects = await getCollection(
+	"projects",
+	({ data }) => data.caseStudy && data.status === "published",
+);
 const relatedProjects = allProjects.filter((item) => project.data.related.includes(item.id));
 const isPublished = project.data.status === "published";
 const placeholder = "Evidence pending: this detail was not established in the reviewed sources.";
@@ -162,9 +168,11 @@ const evidenceLabels = {
 				<h2 id="source-title">Source basis &amp; caveats</h2>
 				<ul>{project.data.evidenceNotes.map((note) => <li>{note}</li>)}</ul>
 				<p class="source-disclaimer">
-					This draft profile is not an owner-approved case study. No confidential source document,
-					or unapproved evidence is reproduced. Approved dashboard captures are shown only within
-					their relevant project profiles.
+					{
+						isPublished
+							? "This profile is an owner-approved public portfolio case study. No confidential source document or unapproved evidence is reproduced. Approved or sanitized captures are shown only within their relevant project profiles."
+							: "This draft profile is not an owner-approved case study. No confidential source document, or unapproved evidence is reproduced. Approved dashboard captures are shown only within their relevant project profiles."
+					}
 				</p>
 			</section>
 		</div>

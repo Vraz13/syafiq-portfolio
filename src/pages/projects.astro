@@ -7,8 +7,9 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 const allProjects = (await getCollection("projects")).sort(
 	(first, second) => first.data.sortOrder - second.data.sortOrder,
 );
-const projects = allProjects.filter((project) => project.data.caseStudy);
-const supportingProjects = allProjects.filter(
+const publishedProjects = allProjects.filter((project) => project.data.status === "published");
+const projects = publishedProjects.filter((project) => project.data.caseStudy);
+const supportingProjects = publishedProjects.filter(
 	(project) => !project.data.caseStudy && project.data.disclosure !== "internal-only",
 );
 const hasWithheldWork = allProjects.some((project) => project.data.disclosure === "internal-only");
@@ -22,7 +23,6 @@ const filters = [
 <SiteLayout
 	title="Projects"
 	description="Evidence-bounded project profiles across HR operations, data preparation, workflow design, and business operations."
-	noIndex={projects.some((project) => project.data.status !== "published")}
 >
 	<PageHeading
 		eyebrow="Project portfolio · 02"
@@ -31,11 +31,12 @@ const filters = [
 	/>
 	<section class="portfolio-note" aria-label="Evidence and publication status">
 		<div>
-			<p class="eyebrow">Evidence review · Not approved case studies</p>
+			<p class="eyebrow">Evidence review · Published case studies</p>
 			<p>
-				These summaries use sanitized, evidence-bounded descriptions. Draft profiles are not
-				owner-approved case studies; no company screenshots, employee data, or verified impact claims
-				are presented.
+				Only owner-approved case studies are listed here. These published profiles use sanitized,
+				evidence-bounded descriptions; no employee data or unverified impact claims are presented,
+				and visuals are shown only where approved or sanitized for display. Draft and withheld work
+				is not listed on this page.
 			</p>
 		</div>
 		<div class="status-legend" aria-label="Evidence status legend">

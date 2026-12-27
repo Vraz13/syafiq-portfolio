@@ -10,7 +10,7 @@ import ProfessionalPortrait from "../components/ProfessionalPortrait.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
-const projectCandidates = (await getCollection("projects")).sort(
+const projectCandidates = (await getCollection("projects", ({ data }) => data.status === "published")).sort(
 	(first, second) => first.data.sortOrder - second.data.sortOrder,
 );
 const flagship = projectCandidates.find((project) => project.id === "hr-operations-digitalization");
